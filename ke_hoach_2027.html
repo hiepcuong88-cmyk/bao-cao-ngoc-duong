@@ -52,7 +52,7 @@ body{margin:0;background:var(--nen);color:var(--chu);
   background:var(--do);color:#fff;font-size:14px;font-weight:600}
 .bia .don-vi{position:relative;margin:22px 0 0;font-size:13px;color:var(--chu-phu);letter-spacing:.05em;text-transform:uppercase;font-weight:700}
 /* tiêu đề bìa: mỗi dòng không bị ngắt, cỡ chữ co theo màn hình */
-.bia h1{font-size:clamp(34px,12.4vw,54px)}
+.bia h1{font-size:clamp(30px,10.6vw,54px)}
 .bia .dong-tron{white-space:nowrap}
 /* dòng đơn vị: mỗi vế giữ nguyên, màn hẹp thì xuống dòng gọn gàng, bỏ dấu chấm giữa */
 .bia .don-vi span{white-space:nowrap}
@@ -166,12 +166,21 @@ body{margin:0;background:var(--nen);color:var(--chu);
 .gop-y ul{list-style:none;margin:14px 0 0;padding:0}
 .gop-y li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.18);font-size:15px}
 .gop-y li svg{flex:0 0 20px;width:20px;height:20px;color:#fde68a}
-.lien-ket{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:var(--bo);background:var(--vang-nhat);border:2px solid var(--vang);
-  color:var(--do-dam);font-weight:800;font-size:16px;text-decoration:none}
-.lien-ket span{flex:1}
-.lien-ket svg{width:22px;height:22px;color:var(--do)}
-.lien-ket svg:last-child{transition:transform .3s}
-.lien-ket:hover svg:last-child{transform:translateX(5px)}
+/* nút chuyển sang trang kia: khối đỏ nổi bật, viền vàng phát sáng, vệt sáng quét, mũi tên nhún */
+.lien-ket{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:18px 18px;border-radius:var(--bo);
+  background:linear-gradient(135deg,#c8161f,var(--do-dam));border:2px solid var(--vang);
+  color:#fff;font-weight:800;font-size:16.5px;line-height:1.3;text-decoration:none;
+  box-shadow:0 6px 18px rgba(122,14,20,.3);animation:phatsang 2.4s ease-in-out infinite}
+.lien-ket::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:quet 3s ease-in-out infinite}
+.lien-ket span{flex:1;position:relative}
+.lien-ket svg{position:relative;flex:0 0 auto;width:24px;height:24px;color:#fde68a}
+.lien-ket svg:first-child{width:40px;height:40px;padding:8px;border-radius:50%;background:rgba(255,255,255,.16)}
+.lien-ket svg:last-child{animation:nhun 1.2s ease-in-out infinite}
+.lien-ket:active{transform:scale(.98)}
+@keyframes phatsang{0%,100%{box-shadow:0 6px 18px rgba(122,14,20,.3),0 0 0 0 rgba(217,150,26,.55)}50%{box-shadow:0 6px 18px rgba(122,14,20,.3),0 0 0 8px rgba(217,150,26,0)}}
+@keyframes quet{0%{left:-60%}55%,100%{left:130%}}
+@keyframes nhun{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 
 /* ================= HIỆU ỨNG ĐỘNG ================= */
 /* chữ tiêu đề trồi lên lần lượt */
@@ -263,19 +272,23 @@ body:not(.web) .tien-do{display:none}
 @media (max-width:900px){.da-cuon .dang-xem{display:block}}
 
 /* nút nhạc, nút lên đầu */
-.nut-nhac{position:fixed;left:14px;bottom:14px;z-index:10;display:flex;align-items:center;gap:8px;padding:8px 12px;border:0;border-radius:99px;
-  background:var(--giay);color:var(--do-dam);font:700 12.5px/1 inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
-.nut-nhac em{font-style:normal}
-.song-nhac{display:flex;align-items:flex-end;gap:2px;height:14px}
-.song-nhac i{width:3px;height:4px;background:var(--do);border-radius:2px}
-.nut-nhac.bat .song-nhac i{animation:eq .9s ease-in-out infinite}
-.nut-nhac.bat .song-nhac i:nth-child(2){animation-delay:.2s}.nut-nhac.bat .song-nhac i:nth-child(3){animation-delay:.4s}
-@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+/* nút nhạc: biểu tượng loa tròn; tắt = loa gạch chéo + vòng sáng mời bấm; bật = sóng âm nhấp nháy */
+.nut-nhac{position:fixed;left:14px;bottom:14px;z-index:10;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
+  background:var(--giay);color:var(--do);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;transition:background .3s,color .3s}
+.nut-nhac svg{width:22px;height:22px}
+.nut-nhac .song1,.nut-nhac .song2{display:none}
+.nut-nhac::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--do);animation:moi 2.2s ease-out infinite;pointer-events:none}
+@keyframes moi{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+.nut-nhac.bat{background:var(--do);color:#fff}
+.nut-nhac.bat::after{display:none}
+.nut-nhac.bat .tat{display:none}
+.nut-nhac.bat .song1,.nut-nhac.bat .song2{display:inline;animation:songam 1.2s ease-in-out infinite}
+.nut-nhac.bat .song2{animation-delay:.3s}
+@keyframes songam{0%,100%{opacity:.25}50%{opacity:1}}
 .len-dau{position:fixed;right:14px;bottom:14px;z-index:10;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
   background:var(--do);color:#fff;text-decoration:none;font-weight:900;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.2);
   opacity:0;transform:scale(.6);transition:all .3s;pointer-events:none}
 .da-cuon .len-dau{opacity:1;transform:none;pointer-events:auto}
-@media (max-width:900px){.da-cuon .nut-nhac em{display:none}}
 html{scroll-behavior:smooth}
 section[data-id]{scroll-margin-top:52px}
 
@@ -366,7 +379,7 @@ window.DU_LIEU = {
     {
       id: "bia", kieu: "bia",
       nhan: "Dự thảo · Lấy ý kiến Nhân dân",
-      tieu_de: "Kế hoạch<br>năm 2027",
+      tieu_de: "KẾ HOẠCH<br>năm 2027",
       phu_de: "Tăng tốc, bứt phá",
       dong_nho: "21 chỉ tiêu chủ yếu · 9 nhóm nhiệm vụ, giải&nbsp;pháp",
       chu_thich: "UBND xã Ngọc Đường công khai Dự thảo Kế hoạch phát triển kinh tế - xã hội, bảo đảm quốc phòng - an ninh năm 2027 để lấy ý kiến Nhân dân."
@@ -682,7 +695,11 @@ function dieuKhien(){
   var muc=D.phan.map(function(p,i){return '<a href="#'+p.id+'" data-toi="'+p.id+'"><span>'+(p.so_thu_tu||'•')+'</span><em>'+(p.kieu==='bia'?'Trang bìa':p.nhan)+'</em></a>'}).join('');
   return '<nav class="muc-luc" aria-label="Mục lục">'+muc+'</nav>'+
     '<div class="dang-xem"><b></b></div>'+
-    '<button class="nut-nhac" type="button" aria-pressed="false"><span class="song-nhac"><i></i><i></i><i></i></span><em>Bật nhạc</em></button>'+
+    '<button class="nut-nhac" type="button" aria-pressed="false" aria-label="Bật nhạc" title="Bật nhạc">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+      '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>'+
+      '<path class="song1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="song2" d="M18.5 5.5a9 9 0 0 1 0 13"/>'+
+      '<path class="tat" d="m16 9 6 6M22 9l-6 6"/></svg></button>'+
     '<audio id="nhac" src="'+NHAC+'" loop preload="none"></audio>'+
     '<a class="len-dau" href="#bia" aria-label="Về đầu trang">↑</a>';
 }
@@ -801,8 +818,9 @@ if(CHE_DO==='xuat'||CHE_DO==='anh_bia'||CHE_DO==='anh'){
   var nut=document.querySelector('.nut-nhac'),am=document.getElementById('nhac');
   am.volume=0.55;
   nut.addEventListener('click',function(){
-    if(am.paused){am.play().then(function(){nut.classList.add('bat');nut.setAttribute('aria-pressed','true');nut.querySelector('em').textContent='Tắt nhạc'}).catch(function(){})}
-    else{am.pause();nut.classList.remove('bat');nut.setAttribute('aria-pressed','false');nut.querySelector('em').textContent='Bật nhạc'}
+    function nhan(t){nut.setAttribute('aria-label',t);nut.title=t}
+    if(am.paused){am.play().then(function(){nut.classList.add('bat');nut.setAttribute('aria-pressed','true');nhan('Tắt nhạc')}).catch(function(){})}
+    else{am.pause();nut.classList.remove('bat');nut.setAttribute('aria-pressed','false');nhan('Bật nhạc')}
   });
   document.documentElement.dataset.san='1';
 }
