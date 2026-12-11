@@ -51,6 +51,12 @@ body{margin:0;background:var(--nen);color:var(--chu);
 .bia .dong-nho{position:relative;display:inline-block;margin:20px 0 0;padding:8px 16px;border-radius:99px;
   background:var(--do);color:#fff;font-size:14px;font-weight:600}
 .bia .don-vi{position:relative;margin:22px 0 0;font-size:13px;color:var(--chu-phu);letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+/* tiêu đề bìa: mỗi dòng không bị ngắt, cỡ chữ co theo màn hình */
+.bia h1{font-size:clamp(34px,12.4vw,54px)}
+.bia .dong-tron{white-space:nowrap}
+/* dòng đơn vị: mỗi vế giữ nguyên, màn hẹp thì xuống dòng gọn gàng, bỏ dấu chấm giữa */
+.bia .don-vi span{white-space:nowrap}
+@media (max-width:480px){.bia .don-vi{font-size:12px;letter-spacing:.04em}.bia .don-vi span{display:block}.bia .don-vi .cham{display:none}}
 .bia .cuon{position:relative;margin-top:26px;font-size:12px;color:var(--chu-phu)}
 .bia .cuon i{display:block;margin:6px auto 0;width:2px;height:26px;background:linear-gradient(var(--do),transparent)}
 
@@ -362,7 +368,7 @@ window.DU_LIEU = {
       nhan: "Dự thảo · Lấy ý kiến Nhân dân",
       tieu_de: "Kế hoạch<br>năm 2027",
       phu_de: "Tăng tốc, bứt phá",
-      dong_nho: "21 chỉ tiêu chủ yếu · 9 nhóm nhiệm vụ, giải pháp",
+      dong_nho: "21 chỉ tiêu chủ yếu · 9 nhóm nhiệm vụ, giải&nbsp;pháp",
       chu_thich: "UBND xã Ngọc Đường công khai Dự thảo Kế hoạch phát triển kinh tế - xã hội, bảo đảm quốc phòng - an ninh năm 2027 để lấy ý kiến Nhân dân."
     },
 
@@ -577,7 +583,8 @@ function con(a){return (a||[]).filter(function(m){return !m.cho_chot})}
 function tachChu(html){
   return html.split(/(<br>)/).map(function(doan){
     if(doan==='<br>')return doan;
-    return doan.split(' ').filter(Boolean).map(function(w){return '<span class="chu"><span>'+w+'</span></span>'}).join(' ');
+    // mỗi dòng (ngăn bởi <br>) là một khối không ngắt, để "Ngọc Đường" luôn cùng một dòng
+    return '<span class="dong-tron">'+doan.split(' ').filter(Boolean).map(function(w){return '<span class="chu"><span>'+w+'</span></span>'}).join(' ')+'</span>';
   }).join('');
 }
 
@@ -658,7 +665,7 @@ function veBia(p){
     '<h1 class="tieu-de">'+tachChu(p.tieu_de)+'</h1>'+
     '<p class="phu hien">'+p.phu_de+'</p>'+
     '<div class="dong-nho hien zoom">'+p.dong_nho+'</div>'+
-    '<p class="don-vi hien">'+D.don_vi+' · '+D.tinh+'</p>'+
+    '<p class="don-vi hien"><span>'+D.don_vi+'</span> <span class="cham">·</span> <span>'+D.tinh+'</span></p>'+
     '<div class="cuon">Kéo xuống để xem<i data-lucide="chevron-right"></i></div></section>';
 }
 function vePhan(p){
