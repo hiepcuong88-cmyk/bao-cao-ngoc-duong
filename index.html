@@ -51,6 +51,12 @@ body{margin:0;background:var(--nen);color:var(--chu);
 .bia .dong-nho{position:relative;display:inline-block;margin:20px 0 0;padding:8px 16px;border-radius:99px;
   background:var(--do);color:#fff;font-size:14px;font-weight:600}
 .bia .don-vi{position:relative;margin:22px 0 0;font-size:13px;color:var(--chu-phu);letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+/* tiêu đề bìa: mỗi dòng không bị ngắt, cỡ chữ co theo màn hình */
+.bia h1{font-size:clamp(34px,12.4vw,54px)}
+.bia .dong-tron{white-space:nowrap}
+/* dòng đơn vị: mỗi vế giữ nguyên, màn hẹp thì xuống dòng gọn gàng, bỏ dấu chấm giữa */
+.bia .don-vi span{white-space:nowrap}
+@media (max-width:480px){.bia .don-vi{font-size:12px;letter-spacing:.04em}.bia .don-vi span{display:block}.bia .don-vi .cham{display:none}}
 .bia .cuon{position:relative;margin-top:26px;font-size:12px;color:var(--chu-phu)}
 .bia .cuon i{display:block;margin:6px auto 0;width:2px;height:26px;background:linear-gradient(var(--do),transparent)}
 
@@ -355,7 +361,7 @@ window.DU_LIEU = {
   so_bao_cao: "",            // ví dụ: "Báo cáo số 245/BC-UBND ngày 12/12/2026" (để trống nếu chưa có)
   bai_dang: {
     tieu_de: "Ngọc Đường năm 2026: 19/20 chỉ tiêu đạt và vượt kế hoạch",
-    sapo: "Năm 2026 – năm đầu tiên vận hành chính quyền địa phương hai cấp – xã Ngọc Đường hoàn thành 19/20 chỉ tiêu chủ yếu, thu ngân sách gấp hơn 3 lần năm trước, thu nhập bình quân đạt 48,1 triệu đồng/người/năm. Trân trọng giới thiệu những kết quả nổi bật."
+    sapo: "Năm 2026 – năm đầu thực hiện Nghị quyết Đại hội XIV của Đảng và Nghị quyết Đại hội Đảng bộ xã lần thứ I – xã Ngọc Đường hoàn thành 19/20 chỉ tiêu chủ yếu, thu ngân sách gấp hơn 3 lần năm trước, thu nhập bình quân đạt 48,1 triệu đồng/người/năm. Trân trọng giới thiệu những kết quả nổi bật."
   },
 
   phan: [
@@ -365,8 +371,8 @@ window.DU_LIEU = {
       nhan: "Báo cáo kinh tế - xã hội",
       tieu_de: "Ngọc Đường<br>năm 2026",
       phu_de: "Một năm nhìn lại",
-      dong_nho: "Năm đầu tiên vận hành chính quyền địa phương hai cấp",
-      chu_thich: "Năm 2026 là năm đầu tiên xã Ngọc Đường vận hành mô hình chính quyền địa phương hai cấp. Dù còn nhiều khó khăn, Đảng bộ, chính quyền và Nhân dân các dân tộc trong xã đã đồng lòng giữ vững nhịp phát triển."
+      dong_nho: "Năm đầu thực hiện Nghị quyết Đại hội XIV của Đảng và Nghị quyết Đại hội Đảng bộ xã lần thứ I",
+      chu_thich: "Năm 2026 là năm đầu thực hiện Nghị quyết Đại hội đại biểu toàn quốc lần thứ XIV của Đảng, Nghị quyết Đại hội đại biểu Đảng bộ xã Ngọc Đường lần thứ I và Kế hoạch phát triển kinh tế - xã hội giai đoạn 2026 - 2030. Dù còn nhiều khó khăn, Đảng bộ, chính quyền và Nhân dân các dân tộc trong xã đã đồng lòng giữ vững nhịp phát triển."
     },
 
     /* ---------- 2. TOÀN CẢNH ---------- */
@@ -625,7 +631,8 @@ function con(a){return (a||[]).filter(function(m){return !m.cho_chot})}
 function tachChu(html){
   return html.split(/(<br>)/).map(function(doan){
     if(doan==='<br>')return doan;
-    return doan.split(' ').filter(Boolean).map(function(w){return '<span class="chu"><span>'+w+'</span></span>'}).join(' ');
+    // mỗi dòng (ngăn bởi <br>) là một khối không ngắt, để "Ngọc Đường" luôn cùng một dòng
+    return '<span class="dong-tron">'+doan.split(' ').filter(Boolean).map(function(w){return '<span class="chu"><span>'+w+'</span></span>'}).join(' ')+'</span>';
   }).join('');
 }
 
@@ -706,7 +713,7 @@ function veBia(p){
     '<h1 class="tieu-de">'+tachChu(p.tieu_de)+'</h1>'+
     '<p class="phu hien">'+p.phu_de+'</p>'+
     '<div class="dong-nho hien zoom">'+p.dong_nho+'</div>'+
-    '<p class="don-vi hien">'+D.don_vi+' · '+D.tinh+'</p>'+
+    '<p class="don-vi hien"><span>'+D.don_vi+'</span> <span class="cham">·</span> <span>'+D.tinh+'</span></p>'+
     '<div class="cuon">Kéo xuống để xem<i data-lucide="chevron-right"></i></div></section>';
 }
 function vePhan(p){
