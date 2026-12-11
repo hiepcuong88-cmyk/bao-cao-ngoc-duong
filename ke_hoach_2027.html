@@ -178,6 +178,16 @@ body{margin:0;background:var(--nen);color:var(--chu);
 .lien-ket svg:first-child{width:40px;height:40px;padding:8px;border-radius:50%;background:rgba(255,255,255,.16)}
 .lien-ket svg:last-child{animation:nhun 1.2s ease-in-out infinite}
 .lien-ket:active{transform:scale(.98)}
+/* nút phụ (đọc toàn văn): nền sáng viền vàng, vẫn có vệt sáng và mũi tên nhún */
+.lien-ket-phu{background:linear-gradient(135deg,#fffaf0,#fdf0d5);color:var(--do-dam);box-shadow:0 4px 12px rgba(122,14,20,.12)}
+.lien-ket-phu svg{color:var(--do)}
+.lien-ket-phu svg:first-child{background:rgba(179,20,28,.1)}
+.lien-ket-phu::before{background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent)}
+/* nút đọc toàn văn ở bìa */
+.bia .nut-toan-van{position:relative;display:inline-flex;align-items:center;gap:8px;margin:14px auto 0;padding:9px 16px;border-radius:99px;
+  background:#fffdf8;border:2px solid var(--vang);color:var(--do-dam);font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 3px 10px rgba(122,14,20,.12)}
+.bia .nut-toan-van svg{width:18px;height:18px;color:var(--do)}
+body.xuat .bia .nut-toan-van{display:none}
 @keyframes phatsang{0%,100%{box-shadow:0 6px 18px rgba(122,14,20,.3),0 0 0 0 rgba(217,150,26,.55)}50%{box-shadow:0 6px 18px rgba(122,14,20,.3),0 0 0 8px rgba(217,150,26,0)}}
 @keyframes quet{0%{left:-60%}55%,100%{left:130%}}
 @keyframes nhun{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
@@ -664,7 +674,7 @@ var VE={
       '<ul>'+kenh.map(function(k){return '<li>'+ic(k[0])+'<span>'+k[1]+'</span></li>'}).join('')+'</ul></div>';
   },
   lien_ket:function(k){
-    return '<a class="lien-ket hien" href="'+k.href+'">'+ic(k.icon||'chevron-right')+'<span>'+k.text+'</span>'+ic('chevron-right')+'</a>';
+    return '<a class="lien-ket hien'+(k.phu?' lien-ket-phu':'')+'" href="'+k.href+'">'+ic(k.icon||'chevron-right')+'<span>'+k.text+'</span>'+ic('chevron-right')+'</a>';
   }
 };
 
@@ -678,6 +688,7 @@ function veBia(p){
     '<h1 class="tieu-de">'+tachChu(p.tieu_de)+'</h1>'+
     '<p class="phu hien">'+p.phu_de+'</p>'+
     '<div class="dong-nho hien zoom">'+p.dong_nho+'</div>'+
+    (D.toan_van?'<a class="nut-toan-van hien" href="'+D.toan_van.href+'">'+ic('file-text')+'<span>'+D.toan_van.nhan+'</span></a>':'')+
     '<p class="don-vi hien"><span>'+D.don_vi+'</span> <span class="cham">·</span> <span>'+D.tinh+'</span></p>'+
     '<div class="cuon">Kéo xuống để xem<i data-lucide="chevron-right"></i></div></section>';
 }
