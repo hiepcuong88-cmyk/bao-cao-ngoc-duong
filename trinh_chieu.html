@@ -332,6 +332,7 @@ body.shotmode #startov{display:none!important}
     <button class="tbtn" id="bVideo" title="Ẩn toàn bộ điều khiển để quay màn hình (phím V)">Quay video (V)</button>
     <button class="tbtn" id="bReview" title="Đánh dấu các số liệu cần chốt trước khi thu âm (phím R)">Soát số liệu (R)</button>
     <button class="tbtn on" id="bSound" title="Bật/tắt giọng đọc và nhạc nền (phím M)">Âm thanh (M)</button>
+    <button class="tbtn" id="bSpeed" title="Đổi tốc độ đọc (phím T). Trang tải lại tại slide đang xem.">Tốc độ</button>
     <button class="tbtn" id="bFull" title="Toàn màn hình (phím F)">Toàn màn hình (F)</button>
   </div>
 </div>
@@ -1510,6 +1511,9 @@ SL[31]={n:31,menu:'Nhiệm vụ 2027 (3/3) · Kết',part:'VII',drumAt:4,title:'
    ===================================================================== */
 const RATE=3.0;            // tốc độ đọc ~3,0 tiếng/giây
 const qs=new URLSearchParams(location.search);
+// Tốc độ đọc: 1 = giọng gốc. Chọn bằng nút "Tốc độ" (phím T) hoặc ?tocdo=1.3 trên đường link.
+const SPEEDS=[1,1.2,1.3,1.4,1.5];
+const SPEED=(()=>{let v=parseFloat(qs.get('tocdo')||'');if(!(v>0)){try{v=parseFloat(localStorage.getItem('tocdo_doc')||'')}catch(e){}}if(!(v>0))v=1.4;return Math.min(1.6,Math.max(0.8,v))})();
 const ALL=Object.keys(SL).map(Number).sort((a,b)=>a-b);
 const PL=window.PL_OVERRIDE||(qs.get('only')?qs.get('only').split(',').map(Number):(qs.get('short')?[1,5,7,9,16,27,31]:ALL));  // ?short=1: bản rút gọn
 const $=id=>document.getElementById(id);
@@ -1519,7 +1523,7 @@ function syl(t){return t?t.replace(/[–—\-"“”,.;:!?()]/g,' ').trim().spli
 function speechMs(t){return syl(t)/RATE*1000}
 // ---------- âm thanh: giọng đọc + nhạc nền ----------
 const VO_ON=!qs.get('novo')&&!!window.VO_MS;
-function voMs(k){return VO_ON&&window.VO_MS[k]||0}
+function voMs(k){const v=VO_ON&&window.VO_MS[k]||0;return v?Math.round(v/SPEED):0}
 function voSrc(k){return (window.VO_SRC&&window.VO_SRC[k])||(''+k+'.mp3')}
 let SOUND=VO_ON&&!qs.get('shot'),vo=null,voKey=null;
 const music=new Audio(window.MUSIC_SRC||'');music.loop=true;music.volume=0;
@@ -1530,7 +1534,7 @@ function musicStart(){if(!SOUND)return;if(music.paused)music.play().catch(()=>{}
 function voStop(){if(vo){vo.pause();vo.onended=null;vo=null;voKey=null}}
 function voPlay(k){
   voStop();if(!SOUND||!k||!voMs(k))return;
-  vo=new Audio(voSrc(k));voKey=k;vo.volume=1;
+  vo=new Audio(voSrc(k));voKey=k;vo.volume=1;vo.preservesPitch=true;vo.playbackRate=SPEED;
   vo.onended=()=>{if(SOUND&&!(S&&S.final&&cur===STP.length))musicTo(MV_BASE,1200)};
   vo.play().catch(()=>{});musicTo(MV_DUCK,500);
 }
@@ -1563,10 +1567,10 @@ function buildSteps(pi){
   s.steps.forEach((st,i)=>{
     const key=s.n+'_'+(i+1),v=voMs(key);
     let base;
-    if(v) base=Math.max(st.dur||0,st.min||1800,v+(st.dur?1500:300));
-    else if(VO_ON&&!st.say) base=Math.min(st.dur||2200,2400);   // nhịp kết luận không lời: giữ ngắn
+    if(v) base=Math.max(st.dur||0,st.min||1500,v+(st.dur?900:180));
+    else if(VO_ON&&!st.say) base=Math.min(st.dur||1300,1300);   // nhịp kết luận không lời: giữ ngắn
     else base=st.dur!=null?st.dur:Math.max(st.min||3600,speechMs(st.say)+900);
-    out.push({k:'c',key,n:i+1,say:st.say,cap:st.cap,dur:(i===0&&s.title)?Math.max(base,3400):base});
+    out.push({k:'c',key,n:i+1,say:st.say,cap:st.cap,dur:(i===0&&s.title)?Math.max(base,2800):base});
   });
   if(!s.final) out.push({k:'fade',dur:VO_ON?650:1900,badgeOut:!next||next.part!==s.part,cap:'Mờ dần nội dung, chuyển sang slide tiếp theo...'});
   out.opening=opening;
@@ -1766,6 +1770,10 @@ $('bReview').onclick=()=>{document.body.classList.toggle('review');$('bReview').
 $('bVideo').onclick=()=>toggleVideo();
 $('bFull').onclick=()=>toggleFull();
 $('bSound').onclick=()=>soundSet(!SOUND);
+function speedLabel(){$('bSpeed').textContent='Tốc độ '+String(SPEED).replace('.',',')+'× (T)'}
+$('bSpeed').onclick=()=>{const i=SPEEDS.indexOf(SPEED);const nv=SPEEDS[(i+1)%SPEEDS.length];try{localStorage.setItem('tocdo_doc',nv)}catch(e){}
+  const u=new URLSearchParams(location.search);u.set('tocdo',nv);u.set('slide',PL[P]);location.search=u.toString()};
+speedLabel();
 $('startov').onclick=()=>start();
 function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
 function toggleVideo(){document.body.classList.toggle('video');fit()}
@@ -1779,6 +1787,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='v'||k==='V')toggleVideo();
   else if(k==='r'||k==='R')$('bReview').onclick();
   else if(k==='m'||k==='M')$('bSound').onclick();
+  else if(k==='t'||k==='T')$('bSpeed').onclick();
   else if(k==='Home'){const first=!started;started=true;document.body.classList.remove('waiting');if(first){playing=true;musicStart()}enterSlide(0)}
 });
 // Ẩn con trỏ chuột khi quay video
